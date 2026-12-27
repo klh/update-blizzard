@@ -28,7 +28,7 @@ function generate(seed) {
 
 /* ---------- the shader: thread, paper, holes, shadow ---------- */
 const FRAG = `precision highp float;
-uniform vec2 res;uniform float unit,pad,seed,bare,R;uniform vec4 S[${SEGS}],Q[${SEGS}];uniform vec3 H[${HOLES}];uniform vec3 thread,paper;
+uniform vec2 res;uniform float unit,pad,seed,bare,R;uniform vec4 B;uniform vec4 S[${SEGS}],Q[${SEGS}];uniform vec3 H[${HOLES}];uniform vec3 thread,paper;
 const vec3 L=vec3(-.52,-.56,.645);
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -55,7 +55,8 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)*unit-pad;
   float edge=bare>.5?-9.:box(p),card=bare>.5?1.:clamp(.5-edge/unit,0.,1.),ground=card>.5?0.:-${DEEP.toFixed(1)};
   float top=-9.,near=99.,cover=0.;vec3 N=vec3(0,0,1),T=vec3(1,0,0);float ply=1.,fib=.5,tone=1.,fu=0.,fv=0.,z=0.;
-  for(int i=0;i<${SEGS};i++){vec4 s=S[i],q=Q[i];if(q.w<-.5)break;vec2 d=s.zw-s.xy;float l=max(length(d),.01);d/=l;vec2 a=p-s.xy;
+  bool by=p.x>B.x&&p.y>B.y&&p.x<B.z&&p.y<B.w;                                           // empty paper skips the thread
+  if(by)for(int i=0;i<${SEGS};i++){vec4 s=S[i],q=Q[i];if(q.w<-.5)break;vec2 d=s.zw-s.xy;float l=max(length(d),.01);d/=l;vec2 a=p-s.xy;
     float t=dot(a,d),c=clamp(t,0.,l),v=a.y*d.x-a.x*d.y-lateral(q,c/l),r=length(vec2(v,t-c)),zc=lie(q,c,l);
     if(r-R<near&&zc>ground){near=r-R;fu=q.x+t;fv=v;}
     if(r<R+unit){float y=clamp(v/R,-1.,1.),th=asin(y),u=q.x+c+R*2.2*(noise(vec2((q.x+c)*.16/R,seed+2.))-.5),h=zc+sqrt(max(R*R-r*r,0.));
@@ -73,7 +74,7 @@ void main(){
     pn.xy+=a/max(r,.2)*h.z*(.07*smoothstep(R*3.2,R*1.7,r)*smoothstep(R*.9,R*1.7,r)-.2*smoothstep(R*1.5,R*.9,r));hole=max(hole,h.z*smoothstep(R*1.06,R*1.06-max(unit*1.3,R*.35),r));}
   pn=normalize(pn);
   float grit=hash(floor(p/unit)+seed)-.5,far=ground<0.?1.:0.;
-  float k1=blot(p,ground,KEY,.26),k2=blot(p,ground,FILL,.75);
+  float k1=0.,k2=0.;if(by){k1=blot(p,ground,KEY,.26);k2=blot(p,ground,FILL,.75);}
   if(far>.5){float up=${DEEP.toFixed(1)};k1=max(k1*.92,.74*(1.-smoothstep(-2.4,2.6,box(p+KEY*up*1.15))));k2=max(k2,.9*(1.-smoothstep(-4.6,4.8,box(p+FILL*up))));}
   float lit=clamp(1.-(.6*k1+.17*k2)*(1.+grit*.08),0.,1.),occ=far>.5?1.-.3*exp(-max(edge,0.)/1.1):1.-.4*exp(-max(near,0.)/(R*.5));
   float lum=(.54+.68*max(dot(pn,L),0.))*lit*occ*(1.-.06*dot(p-vec2(10.),vec2(.0055,.0075)));
@@ -108,7 +109,7 @@ function boot() {
   try {
     const p = gl.createProgram(); gl.attachShader(p, make(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(p, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); gl.useProgram(p)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(p, 'a'), 2, gl.FLOAT, false, 0, 0)
-    U = Object.fromEntries(['res', 'unit', 'pad', 'seed', 'bare', 'R', 'S', 'Q', 'H', 'thread', 'paper'].map(n => [n, gl.getUniformLocation(p, n)]))
+    U = Object.fromEntries(['res', 'unit', 'pad', 'seed', 'bare', 'R', 'B', 'S', 'Q', 'H', 'thread', 'paper'].map(n => [n, gl.getUniformLocation(p, n)]))
     sheet.addEventListener('webglcontextlost', () => { gl = null })
   } catch (e) { console.warn('threads-stitch: flat mark in use.', e.message); gl = null }
   return !!gl
@@ -166,7 +167,7 @@ class ThreadsStitch extends HTMLElement {
   tick(now) {
     this.raf = 0; if (!this.seen) return; const ms = clamp(now - this.last, 0, 48); this.last = now
     if (this.wait > 0) this.wait -= ms; else this.step(ms)
-    const asleep = this.phase === 'hold' && this.quiet > 30; if (!asleep) this.paint()
+    const asleep = this.phase === 'hold' && this.quiet > 30; this.paint(asleep)
     if (asleep) { clearTimeout(this.nap); this.nap = setTimeout(() => { this.t = HOLD; this.wake() }, Math.max(0, HOLD - this.t)); if (this.t < HOLD) return }
     this.raf = requestAnimationFrame(t => this.tick(t))
   }
@@ -186,7 +187,7 @@ class ThreadsStitch extends HTMLElement {
     this.quiet = move < .004 ? this.quiet + 1 : 0
   }
   lead() { const p = this.m.points, R = this.R, i = Math.min(p.length - 2, Math.floor(this.at)), k = smooth((this.at - i) / .72), a = p[i], b = p[i + 1]; return { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), z: R * .9 + Math.sin(k * Math.PI) * 5 - (k >= 1 || k <= 0 ? R * 1.3 : 0) } }
-  paint() {
+  paint(fine = this.calm || (this.phase === 'hold' && this.quiet > 30)) {
     if (this.flat) return this.paintFlat()
     if (!gl) { this.flat = true; return this.paintFlat() }
     const { S, Q, H, m } = this, p = m.points, whole = Math.min(p.length - 1, Math.floor(this.at + .28)), lead = this.lead(); let n = 0, u = 0
@@ -199,8 +200,10 @@ class ThreadsStitch extends HTMLElement {
     if (this.phase !== 'heal') { const q = this.rope, turn = i => { if (i < 1 || i > ROPE - 2) return 0; const a = q[i - 1], b = q[i], c = q[i + 1], x = b.x - a.x, y = b.y - a.y, X = c.x - b.x, Y = c.y - b.y; return Math.atan2(x * Y - y * X, x * X + y * Y) }
       for (let i = 1; i < ROPE; i++) put(q[i - 1], q[i], q[i - 1].z, q[i].z, (i === ROPE - 1 ? 20 : 10) - clamp(this.link * (turn(i - 1) + turn(i)) / 16, -1.5, 1.5)) }
     p.forEach((q, i) => i < HOLES && H.set([q.x, q.y, this.holes[i]], i * 3))
-    const w = this.c.width, ss = w <= 900 ? 2 : 1.5, px = Math.round(w * ss); if (sheet.width < px) sheet.width = sheet.height = px
-    gl.viewport(0, 0, px, px); gl.uniform2f(U.res, px, px); gl.uniform1f(U.unit, 100 * (1 + 2 * this.pad) / px); gl.uniform1f(U.pad, 100 * this.pad); gl.uniform1f(U.R, this.R); gl.uniform1f(U.seed, m.seed % 97); gl.uniform1f(U.bare, this.hasAttribute('transparent') ? 1 : 0)
+    const w = this.c.width, px = Math.round(fine ? Math.min(w * 2, Math.max(w, 1900)) : Math.min(w, 1000))   // lighter while it moves, sharp when it stops
+    let x0 = 1e3, y0 = 1e3, x1 = -1e3, y1 = -1e3; for (let i = 0; i < n * 4; i += 2) { x0 = Math.min(x0, S[i]); x1 = Math.max(x1, S[i]); y0 = Math.min(y0, S[i + 1]); y1 = Math.max(y1, S[i + 1]) }
+    if (sheet.width < px) sheet.width = sheet.height = px
+    gl.viewport(0, 0, px, px); gl.uniform2f(U.res, px, px); gl.uniform1f(U.unit, 100 * (1 + 2 * this.pad) / px); gl.uniform1f(U.pad, 100 * this.pad); gl.uniform1f(U.R, this.R); gl.uniform4f(U.B, x0 - 9, y0 - 6, x1 + 9, y1 + 11); gl.uniform1f(U.seed, m.seed % 97); gl.uniform1f(U.bare, this.hasAttribute('transparent') ? 1 : 0)
     gl.uniform4fv(U.S, S); gl.uniform4fv(U.Q, Q); gl.uniform3fv(U.H, H); gl.uniform3fv(U.thread, this.rgb[0]); gl.uniform3fv(U.paper, this.rgb[1]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3)
     this.g.clearRect(0, 0, w, w); this.g.imageSmoothingQuality = 'high'; this.g.drawImage(sheet, 0, sheet.height - px, px, px, 0, 0, w, w)
   }

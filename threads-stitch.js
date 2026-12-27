@@ -4,6 +4,8 @@
 //   fit          fills the width of its container, in place of size
 //   seed         one fixed generation
 //   delay        ms before the first stitch
+//   stitches     3 to 14, spacing (width of one stitch) and height (peak to peak) in % of the card. Left out, the seed decides.
+//   thread       a CSS colour, in place of --rust
 //   transparent  thread and shadow only, without the card
 //   across       always a horizontal seam at mid height, with a short loose end: for use in a line of text
 //   weight       thread thickness, 1 by default
@@ -11,14 +13,15 @@
 {
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t
 const smooth = t => (t = clamp(t), t * t * (3 - 2 * t))
-const THIN = .58, PAD = .26, SEGS = 26, HOLES = 12, ROPE = 14, DEEP = 3.4
+const THIN = .58, PAD = .26, SEGS = 29, HOLES = 15, ROPE = 14, DEEP = 3.4
 
 /* ---------- the generator, as in src/lib/mark.ts ---------- */
 function rand(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
-function generate(seed) {
-  const rng = rand(seed), horizontal = rng() < .5, count = 6 + Math.floor(rng() * 5), step = 60 / count, amp = 7 + rng() * 5, mid = 38 + rng() * 24, points = []
+function generate(seed, set = {}) {
+  const rng = rand(seed), horizontal = rng() < .5, c0 = 6 + Math.floor(rng() * 5), count = set.stitches ? clamp(Math.round(set.stitches), 3, 14) : c0
+  const step = set.spacing ? Math.min(set.spacing, 84 / count) : 60 / count, a0 = 7 + rng() * 5, amp = set.height ? clamp(set.height / 2, 1.5, 38) : a0, m0 = 38 + rng() * 24, mid = clamp(m0, amp + 8, 92 - amp), from = 50 - step * count / 2, points = []
   for (let i = 0; i <= count; i++) {
-    const along = 20 + step * i + (rng() - .5) * step * .15, side = i % 2 ? 1 : -1, off = side * (amp + (rng() - .5) * 2)
+    const along = from + step * i + (rng() - .5) * step * .15, side = i % 2 ? 1 : -1, off = side * (amp + (rng() - .5) * 2)
     points.push(horizontal ? { x: along, y: mid + off } : { x: mid + off, y: along })
   }
   const l = points.at(-1), p = points.at(-2), n = Math.hypot(l.x - p.x, l.y - p.y) || 1, dx = (l.x - p.x) / n, dy = (l.y - p.y) / n
@@ -120,7 +123,7 @@ function linear(css) { probe.fillStyle = '#000'; probe.fillStyle = css; probe.fi
 /* ---------- the element ---------- */
 const PER = 210, HOLD = 4200, UNPICK = 70
 class ThreadsStitch extends HTMLElement {
-  static observedAttributes = ['size', 'seed', 'transparent', 'weight']
+  static observedAttributes = ['size', 'seed', 'transparent', 'weight', 'stitches', 'spacing', 'height', 'thread']
   constructor() {
     super(); const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<style>:host{display:inline-block;line-height:0}:host([fit]){display:block;aspect-ratio:1}:host{position:relative}canvas{position:absolute;pointer-events:none}</style><canvas></canvas>'
     this.c = r.lastChild; this.g = this.c.getContext('2d'); this.S = new Float32Array(SEGS * 4); this.Q = new Float32Array(SEGS * 4); this.H = new Float32Array(HOLES * 3); this.raf = 0; this.seen = false
@@ -133,20 +136,30 @@ class ThreadsStitch extends HTMLElement {
     if (this.hasAttribute('fit')) { this.fits = new ResizeObserver(() => { if (Math.abs(this.clientWidth - this.size) > .5) { this.layout(); this.paint() } }); this.fits.observe(this) }
   }
   disconnectedCallback() { this.eye.disconnect(); this.fits?.disconnect(); cancelAnimationFrame(this.raf); this.raf = 0 }
-  attributeChangedCallback(n, a, b) { if (!this.eye || a === b) return; if (n === 'seed') this.fresh(+b); this.layout(); this.wake(); this.paint() }
+  attributeChangedCallback(n, a, b) { if (!this.eye || a === b) return; if (n === 'thread') this.dye(); else if (n === 'stitches' || n === 'spacing' || n === 'height') this.reshape(); else { if (n === 'seed') this.fresh(+b); this.layout() }
+    this.wake(); if (!this.raf) this.paint() }
+  shape() { const v = n => this.hasAttribute(n) ? +this.getAttribute(n) : undefined; return { stitches: v('stitches'), spacing: v('spacing'), height: v('height') } }
   layout() {
     this.size = Math.max(8, this.hasAttribute('fit') ? this.clientWidth : +this.getAttribute('size') || 220); this.flat = this.size <= 32 || !boot(); this.pad = this.flat ? 0 : PAD
     const d = Math.min(devicePixelRatio || 1, 2), full = this.size * (1 + 2 * this.pad); if (!this.hasAttribute('fit')) this.style.width = this.style.height = this.size + 'px'; this.c.width = this.c.height = Math.round(full * d); this.c.style.width = this.c.style.height = full + 'px'; this.c.style.left = this.c.style.top = -this.size * this.pad + 'px'
-    this.R = Math.max(THIN, 58 / this.size) * (+this.getAttribute('weight') || 1); const s = getComputedStyle(this); this.css = [s.getPropertyValue('--rust').trim() || '#af2f12', s.getPropertyValue('--card').trim() || '#fff']; this.rgb = this.css.map(linear); this.rgb[1] = this.rgb[1].map(v => v * .925)
+    this.R = Math.max(THIN, 58 / this.size) * (+this.getAttribute('weight') || 1); this.dye()
+  }
+  dye() {
+    const s = getComputedStyle(this); this.css = [this.getAttribute('thread') || s.getPropertyValue('--rust').trim() || '#af2f12', s.getPropertyValue('--card').trim() || '#fff']; this.rgb = this.css.map(linear); this.rgb[1] = this.rgb[1].map(v => v * .925)
   }
   fresh(seed) {
-    const inline = this.hasAttribute('across'); this.m = generate(seed)
-    if (inline) for (let i = 0; i < 400; i++) { const y = this.m.points.reduce((a, q) => a + q.y, 0) / this.m.points.length; if (this.m.horizontal && Math.abs(y - 50) < 5) break; this.m = generate(seed = seed + 7919 | 0) }
+    const inline = this.hasAttribute('across'); this.m = generate(seed, this.shape())
+    if (inline) for (let i = 0; i < 400; i++) { const y = this.m.points.reduce((a, q) => a + q.y, 0) / this.m.points.length; if (this.m.horizontal && Math.abs(y - 50) < 5) break; this.m = generate(seed = seed + 7919 | 0, this.shape()) }
     const p = this.m.points, r = rand(seed ^ 0x5bd1); this.sway = p.map(() => (r() - .5) * 2)
-    this.at = this.calm ? p.length - 1 : 0; this.phase = this.calm ? 'hold' : 'sew'; this.t = 0; this.holes = p.map(() => this.calm ? 1 : 0); this.born = p.map(() => this.calm ? 9 : 0)
+    this.at = this.calm ? p.length - 1 : 0; this.phase = this.calm ? 'hold' : 'sew'; this.t = 0; this.holes = p.map(() => this.calm ? 1 : 0); this.born = p.map(() => this.calm ? 9000 : 0)
     // The loose end: a chain that hangs from wherever the thread is, and settles into the generator's own tail.
-    this.curve = this.tailCurve(r); this.link = this.curve.link; const from = this.calm ? p.at(-1) : p[0]
+    this.curve = this.tailCurve(rand(seed ^ 0x7a11)); this.link = this.curve.link; const from = this.calm ? p.at(-1) : p[0]
     this.rope = this.curve.map(q => { const x = from.x + q.x, y = from.y + q.y; return { x, y, px: x, py: y, z: THIN } }); this.quiet = 0
+  }
+  reshape() {                                                           // new proportions on the same seed, shown finished; the loose end swings after
+    if (!this.m) return; const seed = this.m.seed, r = rand(seed ^ 0x5bd1), p = (this.m = generate(seed, this.shape())).points; this.sway = p.map(() => (r() - .5) * 2)
+    this.curve = this.tailCurve(rand(seed ^ 0x7a11)); this.link = this.curve.link; this.at = p.length - 1; this.holes = p.map(() => 1); this.born = p.map(() => 9000); this.phase = 'hold'; this.t = this.quiet = this.wait = 0
+    if (this.calm) { const a = p.at(-1); this.rope.forEach((q, i) => { q.x = q.px = a.x + this.curve[i].x; q.y = q.py = a.y + this.curve[i].y }) }
   }
   tailCurve(r) {                                                        // where the loose end lies when nothing pulls on it, from its anchor
     // The loose end leaves the card on the side that the seam points to.
@@ -163,7 +176,7 @@ class ThreadsStitch extends HTMLElement {
     const b = this.getBoundingClientRect(), k = 100 / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; if (this.flat || this.calm) return
     this.rope.forEach((n, i) => { const w = Math.exp(-((n.x - x) ** 2 + (n.y - y) ** 2) / 90) * i / ROPE; n.px -= clamp(e.movementX * k, -6, 6) * w * .3; n.py -= clamp(e.movementY * k, -6, 6) * w * .3; n.z += w * 1.2 }); this.quiet = 0; this.wake()
   }
-  wake() { if (!this.raf && this.seen && !this.calm) { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.tick(t)) } }
+  wake() { clearTimeout(this.nap); if (!this.raf && this.seen && !this.calm) { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.tick(t)) } }
   tick(now) {
     this.raf = 0; if (!this.seen) return; const ms = clamp(now - this.last, 0, 48); this.last = now
     if (this.wait > 0) this.wait -= ms; else this.step(ms)

@@ -18,7 +18,10 @@ pages or files in another app's repo, and never host content in oh-ai.
 
 - **`main` is the live site**, served by GitHub Pages from the root. Everything in the repo is public.
 - Use relative links, so the page works both on oh-ai.com and on klh.github.io.
-- If a number changes, change it everywhere: `index.html` (text and image description), `README.md`, the chart and the data.
+- The page loads its numbers from `data/`, then refreshes them live from cve.icu and ecosyste.ms (`refresh` in `page.js`). Keep the saved copy complete: people see it when a source is down.
+- `index.html`, `README.md` and the poster hold dated numbers from the saved copy. Change them together with the data.
+- The falling dots run at a measured rate. Do not speed them up for effect.
+- Test with the sources blocked, with reduced motion on, and at phone width.
 - Run `python blizzard.py --jpg` after changing data or code, and look at the chart.
 - Keep the caveats in the README. The projections are scenarios.
 - The path and proxy live in oh-ai, not here. This repo needs no Cloudflare key.

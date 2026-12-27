@@ -1,4 +1,4 @@
 year,counted,note,source
-2024,39953,full year,https://cve.icu/growth.html
-2025,48149,full year,https://cve.icu/growth.html
-2026,125655,counted to 26 Dec,https://cve.icu/
+2024,39952,full year,https://cve.icu/data/cve_2024.json
+2025,48149,full year,https://cve.icu/data/cve_2025.json
+2026,125923,counted to 27 Dec,https://cve.icu/data/cve_2026.json

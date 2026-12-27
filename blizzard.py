@@ -27,10 +27,8 @@ def npm_yearly():
     return list(years.values())
 
 def cve_monthly():
-    """Complete months only. 2024 comes from a tracker that counts higher, so it is scaled to cve.icu's yearly total."""
-    y = np.array([float(x["cves"]) for x in rows("cve_monthly.csv") if x["complete"] == "yes"])
-    y[:12] *= int(rows("cve_yearly.csv")[0]["counted"]) / y[:12].sum()
-    return y
+    """Complete months only, January 2024 on, all from cve.icu."""
+    return np.array([float(x["cves"]) for x in rows("cve_monthly.csv") if x["complete"] == "yes"])
 
 def years(d):
     """Years since 1 January 2024."""
@@ -135,10 +133,10 @@ def draw(cve, rel):
     s.text(M - 5, 122, "The update blizzard", 100, SNOW, 300, DISPLAY, -4.2)
     head(180, "CVEs published per year", "One layer = 5,000 CVEs", SNOW)
     key(252, M, SNOW, True, False, "A year earlier"); key(280, M, SNOW, False, False, "Added this year"); key(308, M, SNOW, False, True, "Added in 2027, projected")
-    panel(700, cy + [c27], 5000, [f"{v:,}" for v in cy] + [f(c27, 5000)], ["", "", "to 26 Dec", "exponential fit"], 6.1, 6.2, 1.85, SNOW, BLUE, .4)
+    panel(700, cy + [c27], 5000, [f"{v:,}" for v in cy] + [f(c27, 5000)], ["", "", "to 27 Dec", "exponential fit"], 6.1, 6.2, 1.85, SNOW, BLUE, .4)
     head(858, "Every package release so far, all registries", "One layer = 5 million versions, running total", INK)
     panel(1182, ry + [r27], 5, [f"~{ry[0]:.0f}M", f"~{ry[1]:.0f}M", f"{ry[2]:.0f}M", f(r27, 10) + "M"], ["interpolated", "interpolated", "27 Dec", "exponential fit"], 3.0, 4.4, 1.15, INK, SNOW, 2.2, first=versions()[1][0])
-    for i, l in enumerate([f"2027 is a scenario, not a forecast. CVEs: exponential fitted to 35 monthly counts (×{cf:.2f} a year). Releases: fitted to", f"four 2026 counts (×{rf:.2f}); 2024–25 interpolated; at least 5M of 2026 is newly indexed registries. Drifts are decorative.", "Sources: cve.icu, cve.tools, cvetodo.com, cve.now, ecosyste.ms, nesbitt.io, safeguard.sh."]):
+    for i, l in enumerate([f"2027 is a scenario, not a forecast. CVEs: exponential fitted to 35 monthly counts (×{cf:.2f} a year). Releases: fitted to", f"four 2026 counts (×{rf:.2f}); 2024–25 interpolated; at least 5M of 2026 is newly indexed registries. Drifts are decorative.", "Sources: cve.icu, ecosyste.ms, nesbitt.io, safeguard.sh."]):
         s.text(M, 1284 + i * 21, l, 15.5, INK)
     return s.render()
 

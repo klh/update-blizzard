@@ -18,7 +18,7 @@ The chart uses the Inter typeface and falls back to Helvetica or Arial without i
 
 | Series | 2024 | 2025 | 2026 | Growth per year | R² | 2027 |
 |---|---|---|---|---|---|---|
-| CVEs published in the year | 39,953 | 48,149 | 125,655 to 26 Dec | ×2.63 | 0.78 | ~340,000 |
+| CVEs published in the year | 39,952 | 48,149 | 125,923 to 27 Dec | ×2.63 | 0.79 | ~340,000 |
 | Package releases so far, all registries | ~117M | ~145M | 212M on 27 Dec | ×1.61 | 0.997 | ~340M |
 
 2027 is a scenario, not a forecast. Both ending on 340 is a coincidence.
@@ -26,14 +26,25 @@ The chart uses the Inter typeface and falls back to Helvetica or Arial without i
 - **CVEs:** a two-parameter exponential, fitted by least squares to 35 monthly counts from January 2024 to November 2026.
 - **Releases:** the same curve, fitted to the four dated 2026 counts. Growth broke upward in 2026. A curve through every count since 2023 reads 204M for 27 December 2026, below the 212M already counted, and gives ~270M for 2027.
 
+## Live data
+
+The page draws at once from the CSV files in `data/`, saved on 27 December 2026. It then asks two sources for newer counts, straight from the visitor's browser:
+
+- [cve.icu](https://cve.icu/) for CVEs per month
+- [ecosyste.ms](https://packages.ecosyste.ms/) for the release totals of every registry
+
+Answers are kept in the browser for six hours. The curves are refitted with the new counts, so the numbers on the page move ahead of this README and the poster. If a source is down, or an answer looks broken, the page keeps the saved copy and says so under "Take the data".
+
+The falling dots follow the growth of the eight largest registries since 23 October 2026: 164.7M to 179.3M versions by 27 December, or 2.6 a second.
+
 ## What to be careful with
 
 **CVEs**
 
 - **The method matters a lot.** Fitted to the three yearly totals, the same curve gives ~265,000. Including December scaled to a full month gives ~440,000. An exponential on top of a flat base fits best (R² 0.96) but gives 1.3 million.
 - **So does the end date.** Fitted only to September 2026, the curve gives ~220,000.
-- **The curve misses 2024**, at about 19,000 against 39,953, because growth took off in 2026 rather than building steadily.
-- **Monthly counts join three trackers** that count slightly differently. 2024 is scaled to the cve.icu yearly total. December 2026 is left out because it is incomplete.
+- **The curve misses 2024**, at about 19,000 against 39,952, because growth took off in 2026 rather than building steadily.
+- **All CVE counts come from cve.icu**, which reads the National Vulnerability Database. The current month is left out of the fit because it is incomplete, and past months can still be corrected.
 - **CVE counts measure reporting**, not how unsafe software is. New numbering authorities and backfill add to the rise.
 
 **Releases**
@@ -52,7 +63,8 @@ The chart uses the Inter typeface and falls back to Helvetica or Arial without i
 
 | Path | What it is |
 |---|---|
-| `index.html`, `page.js` | The page |
+| `index.html`, `page.css`, `page.js` | The page. No libraries |
+| `fonts/` | Inter and Inter Display, cut down to the characters used ([SIL Open Font License](https://github.com/rsms/inter/blob/master/LICENSE.txt)) |
 | `blizzard.py` | Loads the data, fits the curves, draws the chart |
 | `blizzard.ipynb` | The same, as a notebook to play with |
 | `collect_npm.py` | Refreshes the npm data from the registry |
@@ -65,4 +77,4 @@ This repo hosts its own page and assets on GitHub Pages. [oh-ai](https://github.
 
 ## Sources
 
-[cve.icu](https://cve.icu/), [CVETodo](https://cvetodo.com/statistics/cve-surge) (CC BY 4.0), [cve.tools](https://cve.tools/trends), [cve.now](https://cve.now/archive/2026), [ecosyste.ms](https://packages.ecosyste.ms/) (CC BY-SA 4.0), [safeguard.sh](https://safeguard.sh/resources/blog/open-source-package-ecosystems-compared-size-growth-risk), Andrew Nesbitt ([2023](https://dev.to/teabass/ecosystems-2023-end-of-year-update-20bp), [2024](https://users.ugent.be/~kehoste/eum24/021_eum24_Ecosyste.ms.pdf), [May 2026](https://nesbitt.io/2026/05/13/showing-our-work.html), [December 2026](https://github.com/ecosyste-ms/packages/pull/2040)) and the public npm registry. Collected 27 December 2026.
+[cve.icu](https://cve.icu/), [ecosyste.ms](https://packages.ecosyste.ms/) (CC BY-SA 4.0), [safeguard.sh](https://safeguard.sh/resources/blog/open-source-package-ecosystems-compared-size-growth-risk), Andrew Nesbitt ([2023](https://dev.to/teabass/ecosystems-2023-end-of-year-update-20bp), [2024](https://users.ugent.be/~kehoste/eum24/021_eum24_Ecosyste.ms.pdf), [May 2026](https://nesbitt.io/2026/05/13/showing-our-work.html), [December 2026](https://github.com/ecosyste-ms/packages/pull/2040)) and the public npm registry. Collected 27 December 2026.

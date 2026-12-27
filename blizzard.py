@@ -74,8 +74,8 @@ def costs(share=None):
         hours, updates = n * k["write_hours"], n * share / 100
         out.append({"year": year, "cves": round(n), "hours_to_write": round(hours), "people_to_write": round(hours / k["work_year"]),
                     "dollars_to_write": round(hours * k["hour_rate"]), "updates": int(updates),
-                    "people_to_install_median": round(updates * k["install_median"] / k["work_year"], 2),
-                    "people_to_install_mean": round(updates * k["install_mean"] / k["work_year"], 2)})
+                    "people_to_install_median": round(updates * k["install_median"] / k["work_year"], 6),
+                    "people_to_install_mean": round(updates * k["install_mean"] / k["work_year"], 6)})
     return out
 
 # ---------- drawing ----------

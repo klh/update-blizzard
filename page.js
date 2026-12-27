@@ -102,6 +102,16 @@ function grain(){
   g.putImageData(p,0,0);document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()}) 0 0/120px`)
 }
 
+/* Dots are stamped from small ready-made images. Thousands of vector circles per frame are slow on most graphics chips. */
+const stamps=new Map
+function stampOf(r,col,open,d){
+  r=Math.round(r*d*8)/8;const key=r+col+open;let s=stamps.get(key);if(s)return s
+  if(stamps.size>400)stamps.clear()
+  const line=open?Math.max(.7*d,r*.5):0,px=Math.ceil(r*2+line)+3,c=document.createElement('canvas');c.width=c.height=px
+  const g=c.getContext('2d');g.beginPath();g.arc(px/2,px/2,r,0,TAU);if(open){g.strokeStyle=col;g.lineWidth=line;g.stroke()}else{g.fillStyle=col;g.fill()}
+  s={c,w:px/d,h:px/d/2};stamps.set(key,s);return s
+}
+
 /* One layer of a drift: a slowly turning superellipse seen at an angle, with wind in its edge.
    Units match the poster: half width 98. The layer's mean height is always k*gap. */
 const N=64,COS=[],SIN=[];for(let i=0;i<=N;i++){COS.push(Math.cos(i/N*TAU));SIN.push(Math.sin(i/N*TAU))}
@@ -115,7 +125,7 @@ function layer(h,seed,turn,X,Y){
     const wave=amp*(Math.sin(2*a+h/48+seed*1.7)*.62+Math.sin(3*a-h/70+seed)*.38)
     X[i]=X[i]/mx*98+sway+y*12;Y[i]=-h-wave+y*37}
 }
-function dots(g,X,Y,step,r,ox,oy,k,front){                            // evenly spaced dots along a layer
+function dots(g,X,Y,step,stamp,ox,oy,k,front){                            // evenly spaced dots along a layer
   let l0=0,r0=0;if(front)for(let i=1;i<N;i++){if(X[i]<X[l0])l0=i;if(X[i]>X[r0])r0=i}
   const slope=front?(Y[r0]-Y[l0])/(X[r0]-X[l0]):0
   let all=0;for(let i=0;i<N;i++)all+=Math.hypot(X[i+1]-X[i],Y[i+1]-Y[i])
@@ -123,7 +133,7 @@ function dots(g,X,Y,step,r,ox,oy,k,front){                            // evenly 
   for(let i=0;i<N;i++){const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i],l=Math.hypot(dx,dy)||1e-6
     while(left<l&&put<most){put++;const q=left/l,u=X[i]+dx*q,v=Y[i]+dy*q;left+=step
       if(front&&v<Y[l0]+(u-X[l0])*slope-1)continue                     // the layer above hides the back half
-      const x=ox+u*k,y=oy+v*k;g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)}
+      g.drawImage(stamp.c,ox+u*k-stamp.h,oy+v*k-stamp.h,stamp.w,stamp.w)}
     left-=l}
 }
 const LX=new Float32Array(N+1),LY=new Float32Array(N+1),CX=new Float32Array(N+1),CY=new Float32Array(N+1)
@@ -134,9 +144,8 @@ const blend=(a,b,t)=>{if(t<=0)return a;if(t>=1)return b;const p=rgb(a),q=rgb(b);
 function drawStack(g,o){
   const {x,y,k,c,goal,dark=0,solid=1e9,gap,step,r,fg,bg,seed=.4,turn=0,fall=130,air=1}=o,reach=3.6
   const face=(col,X,Y,w)=>{g.beginPath();for(let i=0;i<N;i+=2)g.lineTo(x+X[i]*k,y+Y[i]*k);g.closePath();g.fillStyle=g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';g.fill();g.stroke()}
-  const ink=(X,Y,t,open,a=1,front=false)=>{g.beginPath();dots(g,X,Y,step,r*k,x,y,k,front);g.globalAlpha=a;const col=blend(fg,HOT,t)
-    if(open){g.strokeStyle=col;g.lineWidth=Math.max(.7,r*k*.5);g.stroke()}else{g.fillStyle=col;g.fill()}
-    g.globalAlpha=1}
+  const d=g.getTransform().a
+  const ink=(X,Y,t,open,a=1,front=false)=>{g.globalAlpha=a;dots(g,X,Y,step,stampOf(r*k,blend(fg,HOT,Math.round(t*8)/8),open,d),x,y,k,front);g.globalAlpha=1}
   const whole=Math.floor(c+1e-6)
   for(let i=1;i<=whole;i++){const t=clamp(dark-i+1);layer(i*gap,seed,turn,LX,LY);face(blend(bg,SOOT,t),LX,LY,gap*k*(t>.5?.95:.5));ink(LX,LY,t,i>solid,1,i<whole)}
   layer(c*gap,seed,turn,CX,CY);let mx=0,my=0;for(let i=0;i<N;i++){mx+=CX[i]/N;my+=CY[i]/N}

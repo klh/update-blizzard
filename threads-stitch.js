@@ -123,10 +123,10 @@ class ThreadsStitch extends HTMLElement {
   constructor() {
     super(); const r = this.attachShadow({ mode: 'open' }); r.innerHTML = '<style>:host{display:inline-block;line-height:0}:host([fit]){display:block;aspect-ratio:1}:host{position:relative}canvas{position:absolute;pointer-events:none}</style><canvas></canvas>'
     this.c = r.lastChild; this.g = this.c.getContext('2d'); this.S = new Float32Array(SEGS * 4); this.Q = new Float32Array(SEGS * 4); this.H = new Float32Array(HOLES * 3); this.raf = 0; this.seen = false
-    this.style.cursor = 'pointer'; this.onclick = () => this.again(); this.onpointermove = e => this.brush(e)
+    this.onclick = () => this.again(); this.onpointermove = e => this.brush(e)
   }
   connectedCallback() {
-    this.setAttribute('role', 'img'); this.ariaLabel ||= 'A zigzag stitch in thread on paper'
+    this.style.cursor = 'pointer'; this.setAttribute('role', 'img'); this.ariaLabel ||= 'A zigzag stitch in thread on paper'
     this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; this.fresh(this.hasAttribute('seed') ? +this.getAttribute('seed') : Math.random() * 1e9 | 0)
     this.wait = +this.getAttribute('delay') || 0; this.eye = new IntersectionObserver(e => { this.seen = e.at(-1).isIntersecting; if (this.seen) this.wake() }); this.eye.observe(this); this.layout(); this.paint()
     if (this.hasAttribute('fit')) { this.fits = new ResizeObserver(() => { if (Math.abs(this.clientWidth - this.size) > .5) { this.layout(); this.paint() } }); this.fits.observe(this) }

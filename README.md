@@ -26,6 +26,25 @@ The 2027 and 2028 figures are projections. 2028 follows the same curves for one 
 - **CVEs:** a two-parameter exponential, fitted by least squares to 35 monthly counts from January 2024 to November 2026.
 - **Releases:** the same curve, fitted to the four dated counts from 2026. Growth sped up that year. A curve through every count since 2023 gives 204M for 27 December 2026, below the 212M already counted, and ~270M for 2027.
 
+## Hours behind the fixes
+
+| | 2026 | 2027 | 2028 |
+|---|---|---|---|
+| Hours to write one fix per CVE | 3.0M | ~8.1M | ~21M |
+| The same as full-time people | ~1,700 | ~4,700 | ~12,300 |
+| The same at $150 an hour | $450M | ~$1.2B | ~$3.2B |
+| People to install 1% of them in one organisation, median to mean | 1.6 to 10 | 4.4 to 27 | 11 to 72 |
+
+These are estimates. The inputs are in `data/cost_inputs.csv`:
+
+| Input | Type | Source |
+|---|---|---|
+| 23.7 hours to write a fix, $150 an hour | Modelled and assumed | [AppSecAI](https://www.appsecai.io/blog/vulnerability-remediation-cost), a security vendor, October 2026. Scored from the public patches for 11,652 vulnerabilities. Median 16 hours. Covers code, tests and rework. Leaves out triage and deployment |
+| 2.2 hours (median) and 13.9 hours (mean) to update a package | Self-reported | [Google](https://opensource.google/static/documentation/publications/Cost_of_OSS_Use_2026.pdf), 54 updates from April to December 2024, 52 of them to Go packages. The report gives no number for security updates |
+| 1,726 working hours a year | Statistic | [Eurofound](https://www.eurofound.europa.eu/en/publications/all/working-time-2021-2022), collectively agreed hours for full-time workers in the EU, 2022 |
+| 1% of CVEs need an update in one organisation | Our assumption | Adjustable on the page from 0.1% to 5% |
+| One fix and one update per CVE | Our assumption | Some patches close several CVEs, and some CVEs never get a fix. Both make the real hours lower |
+
 ## Live data
 
 The page draws at once from the CSV files in `data/`, saved on 27 December 2026. It then asks two sources for newer counts, straight from the visitor's browser:
@@ -33,7 +52,7 @@ The page draws at once from the CSV files in `data/`, saved on 27 December 2026.
 - [cve.icu](https://cve.icu/) for CVEs per month
 - [ecosyste.ms](https://packages.ecosyste.ms/) for the release totals of every registry
 
-Answers stay in the browser for six hours, and the curves are refitted with the new counts. The page falls back to the saved counts when a source is down or returns broken data. The time of the last reading is under "Data and code".
+Answers stay in the browser for six hours, and the curves and the hours are recalculated with the new counts. The page falls back to the saved counts when a source is down or returns broken data. The time of the last reading is under "Data and code".
 
 The falling dots follow the growth of the eight largest registries since 23 October 2026: 164.7M to 179.3M versions by 27 December, or 2.6 a second.
 

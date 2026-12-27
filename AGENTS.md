@@ -21,6 +21,7 @@ pages or files in another app's repo, and never host content in oh-ai.
 - The page loads its numbers from `data/`, then refreshes them live from cve.icu and ecosyste.ms (`refresh` in `page.js`). Keep the saved copy complete: people see it when a source is down.
 - `index.html`, `README.md` and the poster hold dated numbers from the saved copy. Change them together with the data.
 - Raise the `?v=` number on `page.css` and `page.js` in `index.html` when either changes, or returning visitors get old code with new HTML.
+- Hours and rates come from `data/cost_inputs.csv`. State the source and type of every number on the page: counted, projected, modelled, self-reported or assumed. Update the table "Where each number comes from" with it.
 - The falling dots run at a measured rate. Do not speed them up for effect.
 - Test with the sources blocked, with reduced motion on, and at phone width.
 - Run `python blizzard.py --jpg` after changing data or code, and look at the chart.

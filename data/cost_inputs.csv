@@ -1,0 +1,7 @@
+key,value,unit,kind,source,url,detail
+write_hours,23.7,engineering hours per fix (mean),modelled,AppSecAI,https://www.appsecai.io/blog/vulnerability-remediation-cost,Estimated from the public patches for 11652 vulnerabilities. Median 16. Covers code and tests and rework. Leaves out triage and deployment.
+hour_rate,150,US dollars per engineering hour,assumed by source,AppSecAI,https://www.appsecai.io/blog/vulnerability-remediation-cost,Based on an engineer costing 250000 dollars a year.
+install_median,2.2,hours per package update (median),self-reported,Google,https://opensource.google/static/documentation/publications/Cost_of_OSS_Use_2026.pdf,54 updates from April to December 2024. 52 of the packages are written in Go.
+install_mean,13.9,hours per package update (mean),self-reported,Google,https://opensource.google/static/documentation/publications/Cost_of_OSS_Use_2026.pdf,Same 54 updates. The longest took 400 hours.
+work_year,1726,working hours per person per year,statistic,Eurofound,https://www.eurofound.europa.eu/en/publications/all/working-time-2021-2022,Collectively agreed hours for full-time workers in the EU in 2022.
+share,1,percent of CVEs that need an update in one organisation,our assumption,,,Adjustable on the page. One update per CVE.

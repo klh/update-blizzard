@@ -14,9 +14,10 @@ const day=(d,o)=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'lo
 const EIGHT=['npmjs.org','proxy.golang.org','repo1.maven.org','nuget.org','pypi.org','packagist.org','crates.io','rubygems.org']
 const EIGHT_FROM=Date.UTC(2026,9,23)
 const csv=async f=>(await (await fetch('data/'+f)).text()).trim().split('\n').slice(1).map(r=>r.split(','))
-const D={months:[],asOf:0,counts:[],eightThen:0,eightNow:0,eightAt:0,read:Date.now(),live:false}
+const D={cost:{},months:[],asOf:0,counts:[],eightThen:0,eightNow:0,eightAt:0,read:Date.now(),live:false}
 async function saved(){
-  const [m,v,e]=await Promise.all(['cve_monthly.csv','package_versions_all_registries.csv','eight_registries.csv'].map(csv))
+  const [m,v,e,k]=await Promise.all(['cve_monthly.csv','package_versions_all_registries.csv','eight_registries.csv','cost_inputs.csv'].map(csv))
+  for(const r of k)D.cost[r[0]]=+r[1]
   D.months=m.map(r=>+r[1]);D.asOf=Date.UTC(2026,11,27,12)
   D.counts=v.map(r=>[Date.parse(r[0]),+r[1]])
   D.eightThen=e.reduce((a,r)=>a+ +r[1],0);D.eightNow=e.reduce((a,r)=>a+ +r[2],0);D.eightAt=Date.UTC(2026,11,27)
@@ -336,6 +337,49 @@ function months(){
   return ()=>{s.size();place();target()}
 }
 
+/* ---------- 5. hours as people: dots piled in columns ---------- */
+function heap(id,n,across){                                            // columns of dots that ease to new heights
+  const s=sheet(id);let to=[],now=null,raf=0,last=0
+  function draw(t=performance.now()){
+    raf=0;const dt=Math.min(.05,(t-last)/1000);last=t;const pull=still?1:1-Math.exp(-dt/.28),g=s.g,col=s.w/n,k=across(s.w),step=col*.8/k,r=step*.36;let busy=false
+    g.clearRect(0,0,s.w,s.h);g.fillStyle=g.strokeStyle=SOOT;g.lineWidth=Math.max(.7,r*.34)
+    const full=new Path2D,open=new Path2D
+    to.forEach(([solid,all],i)=>{const a=now[i];a[0]+=(solid-a[0])*pull;a[1]+=(all-a[1])*pull
+      if(Math.abs(all-a[1])>.3||Math.abs(solid-a[0])>.3)busy=true;else{a[0]=solid;a[1]=all}
+      const m=Math.max(1,Math.round(a[1])),f=Math.round(a[0])
+      for(let d=0;d<m;d++){const x=col*(i+.1)+(d%k+.5)*step,y=s.h-((d/k|0)+.5)*step,p=d<f?full:open;p.moveTo(x+r,y);p.arc(x,y,r,0,TAU)}})
+    g.fill(full);g.stroke(open);if(busy)kick()
+  }
+  const kick=()=>{if(!raf){if(performance.now()-last>120)last=performance.now()-16;raf=requestAnimationFrame(draw)}}
+  return {c:s.c,size:s.size,set(v,from){to=v;if(from||!now)now=(from||v).map(a=>[...a]);kick()}}
+}
+const million=v=>v>=1e7?(v/1e6).toFixed(0):(v/1e6).toFixed(1)
+const money=v=>v>=1e9?`$${(v/1e9).toFixed(1)}B`:`$${Math.round(v/1e7)*10}M`
+function writing(){
+  const h=heap('write',5,w=>w<700?14:24),li=[...document.querySelectorAll('#write-list li')],DOT=10;let seen=still
+  function show(from){
+    const hours=story.map(s=>s.v*D.cost.write_hours),n=hours.map(v=>v/D.cost.work_year)
+    li.forEach((l,i)=>{l.querySelector('b').textContent='~'+comma(Math.round(n[i]/100)*100);l.querySelector('i').textContent=`people, ${million(hours[i])}M hours, ${money(hours[i]*D.cost.hour_rate)}`})
+    const goal=n.map((v,i)=>[i<3?v/DOT:0,v/DOT]),start=goal.map((_,i)=>[i<3?goal[Math.max(0,i-1)][0]:0,goal[Math.max(0,i-1)][1]])
+    if(from)h.set(goal,start);else if(seen)h.set(goal);else h.set(start,start)
+  }
+  show()
+  if(!still)new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();seen=true;show(true)},{threshold:.4}).observe(h.c)
+  return ()=>{h.size();show()}
+}
+function installing(){
+  const h=heap('install',3,w=>w<700?12:22),li=[...document.querySelectorAll('#install-list li')],range=$('share'),STEPS=[.1,.2,.3,.5,.7,1,1.5,2,3,4,5]
+  const say=v=>v<10?v.toFixed(1):comma(v)
+  function show(){
+    const pc=STEPS[+range.value],n=story.slice(2).map(s=>s.v*pc/100),people=n.map(u=>[u*D.cost.install_median/D.cost.work_year,u*D.cost.install_mean/D.cost.work_year])
+    $('share-out').textContent=`${pc}% is about ${comma(n[0]>1e3?Math.round(n[0]/10)*10:n[0])} updates in 2026`;range.setAttribute('aria-valuetext',pc+'%')
+    li.forEach((l,i)=>{l.querySelector('b').textContent=`${say(people[i][0])} to ${say(people[i][1])}`;l.querySelector('i').textContent=`people, for ${comma(Math.round(n[i]/10)*10)} updates`})
+    h.set(people)
+  }
+  range.addEventListener('input',show);show()
+  return ()=>{h.size();show()}
+}
+
 function edge(){                                                      // the snow section starts with a drift
   const e=$('edge'),w=e.clientWidth||innerWidth,h=e.clientHeight||120,at=(x,j)=>h*(.62+.09*j)-h*.42*Math.exp(-(((x/w-.26-.03*j)/.24)**2))-h*.10*Math.sin(x/w*5+1+j*.4)
   const line=j=>{let d='';for(let x=-6;x<=w+6;x+=w/90)d+=(d?'L':'M')+x.toFixed(1)+' '+at(x,j).toFixed(1);return d}
@@ -353,6 +397,6 @@ function sayWhere(){
 grain()
 await Promise.all([saved(),document.fonts.load('300 80px "Inter Display"'),document.fonts.load('500 15px Inter')])
 tell()
-const redraw=[storm(),stage(),race(),months()];edge()
+const redraw=[storm(),stage(),race(),months(),writing(),installing()];edge()
 let wait;addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{redraw.forEach(f=>f());edge()},120)})
 await refresh();if(D.live){tell();redraw.slice(1).forEach(f=>f())}sayWhere()

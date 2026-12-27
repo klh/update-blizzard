@@ -68,6 +68,25 @@ h1 span{display:block}
 .plot input:focus-visible::-moz-range-thumb{outline:2px solid var(--snow);outline-offset:4px}
 .hint{margin-top:16px;font-size:15px}
 
+.cost{background:var(--hot);color:var(--soot);padding:clamp(72px,10vw,150px) 0 clamp(64px,8vw,120px)}
+.cost h2{max-width:11em}.cost p{max-width:36em;margin-top:20px}.cost .key,.cost .src{font-size:15px}
+.cost .src{max-width:calc(46em + 2*var(--pad));margin-top:32px}
+.second{margin-top:clamp(80px,10vw,150px)}
+.cost label{display:block;font-weight:600;margin-top:32px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.pick input{width:min(100%,420px);height:44px;margin:0;accent-color:var(--soot);cursor:pointer}
+.pick input:focus-visible{outline:2px solid var(--soot);outline-offset:2px}
+.pick output{font-variant-numeric:tabular-nums}
+.people canvas{height:clamp(330px,38vw,480px)}
+.people.three canvas{height:clamp(270px,22vw,310px)}
+.people.three ol{grid-template-columns:repeat(3,1fr)}
+.people b{font-size:clamp(20px,3.8vw,56px)}.three b{font-size:clamp(20px,4.2vw,60px)}
+
+.origin{margin-bottom:clamp(64px,8vw,120px)}
+.origin table{width:100%;border-collapse:collapse;text-align:left}
+.origin th,.origin td{padding:13px 24px 13px 0;vertical-align:top;border-top:1px solid rgb(29 72 114/.3)}
+.origin thead th{border:0}.origin th{font-weight:600;width:30%}.origin td:nth-child(2){width:15%}
+
 .notes{background:var(--snow);color:var(--ink);padding:clamp(72px,10vw,150px) 0 clamp(56px,8vw,110px)}
 .cols{display:grid;gap:56px clamp(32px,6vw,96px);grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
 .notes h2{font-size:clamp(30px,3.4vw,46px);margin-bottom:22px}
@@ -80,7 +99,10 @@ h1 span{display:block}
 
 @media(max-width:700px){
   .stage{height:580svh}
-  .releases .race{margin-inline:10px}
+  .releases .race,.cost .race{margin-inline:10px}
+  .origin thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .origin tr{display:block;padding:13px 0;border-top:1px solid rgb(29 72 114/.3)}
+  .origin th,.origin td,.origin td:nth-child(2){display:block;width:auto;padding:0;border:0}
 }
 @media(prefers-reduced-motion:reduce){
   .stage{height:auto}.pin{position:relative}

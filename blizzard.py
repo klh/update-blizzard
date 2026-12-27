@@ -66,6 +66,18 @@ def project_versions(since=date(2026, 1, 1)):
     curve, year, r2 = fit_exponential(v[k], t[k])
     return year, r2, [float(curve(years(date(y, 12, 31)))) for y in (2027, 2028)]
 
+def costs(share=None):
+    """Hours and full-time people per year: writing every fix, and installing `share` percent of them in one organisation."""
+    k = {x["key"]: float(x["value"]) for x in rows("cost_inputs.csv")}; share = k["share"] if share is None else share
+    cves = [float(x["counted"]) for x in rows("cve_yearly.csv")] + project_monthly(cve_monthly())[2]; out = []
+    for year, n in zip(range(2024, 2029), cves):
+        hours, updates = n * k["write_hours"], n * share / 100
+        out.append({"year": year, "cves": round(n), "hours_to_write": round(hours), "people_to_write": round(hours / k["work_year"]),
+                    "dollars_to_write": round(hours * k["hour_rate"]), "updates": round(updates),
+                    "people_to_install_median": round(updates * k["install_median"] / k["work_year"], 1),
+                    "people_to_install_mean": round(updates * k["install_mean"] / k["work_year"], 1)})
+    return out
+
 # ---------- drawing ----------
 BLUE, SNOW, DARK, HOT, INK = "#2f6496", "#f1f3f0", "#17110f", "#ff5a36", "#1d4872"
 SPLIT, HW, HD = 806, 80, 31; PITCH = (W - 2 * M - 2 * HW) / 4
@@ -159,6 +171,7 @@ if __name__ == "__main__":
     for name, (y, g, r2, ahead) in stats.items():
         print(f"{name:14} {[round(v, 1) for v in y]}  growth x{g:.2f} a year  R2 {r2:.3f}  2027 and 2028 {[round(v) for v in ahead]}")
     print("top 1,000 npm packages, stable releases 1 Jan to 25 Dec:", npm_yearly())
+    for x in costs(): print(x)
     (ROOT / "charts/update-blizzard.svg").write_text(svg, encoding="utf-8")
     if "--jpg" in sys.argv:
         from playwright.sync_api import sync_playwright

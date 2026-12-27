@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/InterDisplay-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=6">
+<link rel="stylesheet" href="page.css?v=7">
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
@@ -82,7 +82,45 @@
   <p class="wrap hint">Drag to pick the last month used in the fit. One dot is 2,000 CVEs. Open dots are projected.</p>
 </section>
 
-<section class="notes" aria-labelledby="notes-title">
+<section class="cost" aria-labelledby="cost-title">
+  <div class="wrap">
+    <h2 id="cost-title">The hours to write the&nbsp;fixes</h2>
+    <p>AppSecAI, a security vendor, estimates 23.7 engineering hours for an average fix. This chart multiplies that by every CVE published in the year.</p>
+    <p class="key">One dot is 10 people working full time for a year. Open dots are projected.</p>
+  </div>
+  <div class="race people"><canvas id="write" aria-hidden="true"></canvas><ol id="write-list"><li><b></b><span>2024</span><i></i></li><li><b></b><span>2025</span><i></i></li><li><b></b><span>2026</span><i></i></li><li><b></b><span>2027</span><i></i></li><li><b></b><span>2028</span><i></i></li></ol></div>
+  <p class="wrap src">Sources: CVE counts from <a href="https://cve.icu/">cve.icu</a>. 23.7 hours and $150 an hour from <a href="https://www.appsecai.io/blog/vulnerability-remediation-cost">AppSecAI</a>, modelled from the public patches for 11,652 vulnerabilities. 1,726 working hours a year from <a href="https://www.eurofound.europa.eu/en/publications/all/working-time-2021-2022">Eurofound</a>. We count one fix per CVE. Triage and deployment are left out.</p>
+
+  <div class="wrap second">
+    <h2>The hours to install them in one&nbsp;organisation</h2>
+    <p>Google engineers reported their time on 54 package updates. The median was 2.2 hours and the average was 13.9.</p>
+    <label for="share">Share of all CVEs that need an update in your organisation</label>
+    <div class="pick"><input id="share" type="range" min="0" max="10" value="5"><output id="share-out" for="share"></output></div>
+    <p class="key">One dot is one person working full time for a year. Solid dots use the median. Open dots add the rest, up to the average.</p>
+  </div>
+  <div class="race people three"><canvas id="install" aria-hidden="true"></canvas><ol id="install-list"><li><b></b><span>2026</span><i></i></li><li><b></b><span>2027</span><i></i></li><li><b></b><span>2028</span><i></i></li></ol></div>
+  <p class="wrap src">Sources: CVE counts from <a href="https://cve.icu/">cve.icu</a>. Hours from <a href="https://opensource.google/static/documentation/publications/Cost_of_OSS_Use_2026.pdf">Google</a>, April to December 2024. 1,726 working hours a year from <a href="https://www.eurofound.europa.eu/en/publications/all/working-time-2021-2022">Eurofound</a>. The share is a guess for you to change. We count one update per CVE. 2027 and 2028 are projected.</p>
+</section>
+
+<section class="notes" aria-labelledby="origin-title">
+  <div class="wrap origin">
+    <h2 id="origin-title">Where each number comes from</h2>
+    <table>
+      <thead><tr><th scope="col">Number</th><th scope="col">Type</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">CVEs, 2024 to 2026</th><td>Counted</td><td><a href="https://cve.icu/">cve.icu</a>, which reads the US National Vulnerability Database. Loaded live.</td></tr>
+        <tr><th scope="row">Package releases, 2026</th><td>Counted</td><td><a href="https://packages.ecosyste.ms/">ecosyste.ms</a>, all registries. Loaded live. Earlier 2026 counts are listed in the <a href="data/package_versions_all_registries.csv">data file</a>.</td></tr>
+        <tr><th scope="row">Package releases, 2024 and 2025</th><td>Interpolated</td><td>Calculated here from the published counts before and after.</td></tr>
+        <tr><th scope="row">CVEs and releases, 2027 and 2028</th><td>Projected</td><td>Calculated here with an exponential curve.</td></tr>
+        <tr><th scope="row">23.7 hours to write a fix</th><td>Modelled</td><td><a href="https://www.appsecai.io/blog/vulnerability-remediation-cost">AppSecAI</a>, October 2026. Scored from the public patches for 11,652 vulnerabilities. Their median is 16 hours. Nobody logged the hours.</td></tr>
+        <tr><th scope="row">$150 an hour</th><td>Assumed</td><td><a href="https://www.appsecai.io/blog/vulnerability-remediation-cost">AppSecAI</a>, for an engineer costing $250,000 a year.</td></tr>
+        <tr><th scope="row">2.2 and 13.9 hours to update a package</th><td>Self-reported</td><td><a href="https://opensource.google/static/documentation/publications/Cost_of_OSS_Use_2026.pdf">Google</a>, 54 updates at Google in 2024, 52 of them to Go packages. The report gives no number for security updates.</td></tr>
+        <tr><th scope="row">1,726 working hours a year</th><td>Statistic</td><td><a href="https://www.eurofound.europa.eu/en/publications/all/working-time-2021-2022">Eurofound</a>, collectively agreed hours for full-time workers in the EU, 2022.</td></tr>
+        <tr><th scope="row">One fix and one update per CVE</th><td>Our assumption</td><td>Some patches close several CVEs, and some CVEs never get a fix. Both make the real hours lower.</td></tr>
+        <tr><th scope="row">Share of CVEs that affect an organisation</th><td>Our assumption</td><td>We found no measured figure. The slider starts at 1%.</td></tr>
+      </tbody>
+    </table>
+  </div>
   <div class="wrap cols">
     <div>
       <h2 id="notes-title">About the numbers</h2>
@@ -97,6 +135,7 @@
         <li><a href="data/cve_yearly.csv">CVEs per year</a> and <a href="data/cve_monthly.csv">per month</a></li>
         <li><a href="data/package_versions_all_registries.csv">Package releases, all registries</a></li>
         <li><a href="data/eight_registries.csv">The eight largest registries</a>, used for the falling dots</li>
+        <li><a href="data/cost_inputs.csv">Hours and rates in the cost charts</a></li>
         <li><a href="data/npm_stable_releases.csv">22,436 npm releases</a> from the <a href="data/npm_packages.txt">top 1,000 packages</a></li>
         <li><a href="data/ai_marked_commits.csv">AI-marked commits in 12 repositories</a></li>
         <li><a href="blizzard.py">The fit and the poster, in Python</a>, or as a <a href="blizzard.ipynb" download>notebook</a></li>
@@ -109,6 +148,6 @@
 </section>
 
 </main>
-<script type="module" src="page.js?v=6"></script>
+<script type="module" src="page.js?v=7"></script>
 </body>
 </html>

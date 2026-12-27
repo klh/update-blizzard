@@ -55,20 +55,20 @@ def fit_exponential(y, t):
     return curve, float(np.exp(b)), float(1 - ((curve(t) - y) ** 2).sum() / ((y - y.mean()) ** 2).sum())
 
 def project_monthly(y):
-    """Fits months 0..n-1 from January 2024. Returns growth per year, R2 and the sum over 2027 (months 36-47)."""
+    """Fits months 0..n-1 from January 2024. Returns growth per year, R2 and the sums over 2027 and 2028."""
     curve, month, r2 = fit_exponential(y, np.arange(len(y)))
-    return month ** 12, r2, float(curve(np.arange(36, 48)).sum())
+    return month ** 12, r2, [float(curve(np.arange(m, m + 12)).sum()) for m in (36, 48)]
 
 def project_versions(since=date(2026, 1, 1)):
     """Fits the counts from 2026 on, because growth broke upward that year. A curve through every
     count reads 204M for 27 December 2026, when the index already holds 212M."""
     t, v = versions(); k = t >= years(since)
     curve, year, r2 = fit_exponential(v[k], t[k])
-    return year, r2, float(curve(years(date(2027, 12, 31))))
+    return year, r2, [float(curve(years(date(y, 12, 31)))) for y in (2027, 2028)]
 
 # ---------- drawing ----------
 BLUE, SNOW, DARK, HOT, INK = "#2f6496", "#f1f3f0", "#17110f", "#ff5a36", "#1d4872"
-SPLIT, HW, HD = 806, 98, 37; PITCH = (W - 2 * M - 2 * HW) / 3
+SPLIT, HW, HD = 806, 80, 31; PITCH = (W - 2 * M - 2 * HW) / 4
 
 class Svg:
     def __init__(self): self.o = []
@@ -88,7 +88,7 @@ def ring(cx,base,k,gap,seed):
     m=max(1,abs(x).max()); x/=m; y/=max(1,abs(y).max())
     amp=min(9,h*.16)
     wave=amp*(np.sin(2*a+h/48+seed*1.7)*.62+np.sin(3*a-h/70+seed)*.38)
-    return cx+x*HW+17*np.sin(h/78+seed)*min(1,h/60)+y*12, base-h-wave+y*HD
+    return cx+x*HW+14*np.sin(h/78+seed)*min(1,h/60)+y*12, base-h-wave+y*HD
 def dotted(x,y,step):
     x,y=np.append(x,x[0]),np.append(y,y[0]); d=np.r_[0,np.cumsum(np.hypot(np.diff(x),np.diff(y)))]
     n=round(d[-1]/step); q=np.arange(n)*d[-1]/n
@@ -98,7 +98,7 @@ def front(px,py,x,y):
     return py>=yl+(px-x[l])/(x[r]-x[l])*(yr-yl)-.5
 def draw(cve, rel):
     s = Svg()
-    def stack(cx,base,n,prev,gap,step,r,fg,bg,proj,seed):
+    def stack(cx,base,n,prev,gap,step,r,fg,bg,proj,seed,solid):
         """Painter's order: each layer covers the back of the one below. Contours above the top layer are the drift."""
         rings=[ring(cx,base,k,gap,seed) for k in range(1,n+1)]
         X,Y=rings[-1]; px,py=X.mean()+HW*.42*np.cos(seed*2.1),Y.mean()-30-4*np.sin(seed)
@@ -109,16 +109,17 @@ def draw(cve, rel):
             s.o.append(f'<polygon points="{" ".join(f"{p:.1f},{q:.1f}" for p,q in zip(x[::5],y[::5]))}" fill="{c}" stroke="{c}" stroke-width="{gap*.9 if dark else gap*.5:.1f}" stroke-linejoin="round"/>')
             a,b=dotted(x,y,step)
             if dark: k=front(a,b,x,y); a,b=a[k],b[k]
+            ring_only=i>=solid; col=HOT if dark else fg
             for p,q in zip(a,b):
-                s.o.append(f'<circle cx="{p:.1f}" cy="{q:.1f}" r="{r-.1 if proj and not dark else r}" '+(f'fill="{bg}" stroke="{fg}" stroke-width="{r*.52:.2f}"/>' if proj and not dark else f'fill="{HOT if dark else fg}"/>'))
+                s.o.append(f'<circle cx="{p:.1f}" cy="{q:.1f}" r="{r-.1 if ring_only else r}" '+(f'fill="{c}" stroke="{col}" stroke-width="{r*.52:.2f}"/>' if ring_only else f'fill="{col}"/>'))
         return base-min(y.min() for _,y in rings)
-    def panel(base,vals,unit,labels,notes,gap,step,r,fg,bg,seed,first=0):
+    def panel(base,vals,unit,labels,notes,gap,step,r,fg,bg,seed,first=0,solid=0):
         n=[round(v/unit) for v in vals]
-        for i in range(4):
-            cx=M+HW+i*PITCH; top=stack(cx,base,n[i],n[i-1] if i else round(first/unit),gap,step,r,fg,bg,i==3,seed+i*1.3)
+        for i in range(5):
+            cx=M+HW+i*PITCH; top=stack(cx,base,n[i],n[i-1] if i else round(first/unit),gap,step,r,fg,bg,i>2,seed+i*1.3,solid if solid else (0 if i==4 else n[i-1] if i==3 else 999))
             x0=cx-HW; y=base-top-20
             if notes[i]: s.text(x0,y,notes[i],20,fg,op=.85); y-=29
-            s.text(x0-1,y,labels[i],37,fg,500,DISPLAY,-.8); s.text(x0,base+HD+36,2024+i,23,fg,500)
+            s.text(x0-1,y,labels[i],34,fg,500,DISPLAY,-.8); s.text(x0,base+HD+36,2024+i,23,fg,500)
     def head(y,title,key,fg):
         s.text(M,y,title,28,fg,600,DISPLAY,-.3); s.text(M,y+30,key,20,fg,op=.88)
     def key(y,x,fg,dark,open_,t):
@@ -128,20 +129,20 @@ def draw(cve, rel):
             s.add(f'<circle {c} r="2.1" fill="none" stroke="{fg}" stroke-width="1.1"/>' if open_ else f'<circle {c} r="2.2" fill="{HOT if dark else fg}"/>')
         s.text(x+44,y,t,18,fg)
     f = lambda v, k: f"~{round(v / k) * k:,}"
-    (cy, cf, _, c27), (ry, rf, _, r27) = cve, rel
+    (cy, cf, _, cp), (ry, rf, _, rp) = cve, rel
     s.add(f'<rect width="{W}" height="{H}" fill="{BLUE}"/><rect y="{SPLIT}" width="{W}" height="{H-SPLIT}" fill="{SNOW}"/>')
     s.text(M - 5, 122, "The update blizzard", 100, SNOW, 300, DISPLAY, -4.2)
-    head(180, "CVEs published per year", "One layer = 5,000 CVEs", SNOW)
-    key(252, M, SNOW, True, False, "A year earlier"); key(280, M, SNOW, False, False, "Added this year"); key(308, M, SNOW, False, True, "Added in 2027, projected")
-    panel(700, cy + [c27], 5000, [f"{v:,}" for v in cy] + [f(c27, 5000)], ["", "", "to 27 Dec", "exponential fit"], 6.1, 6.2, 1.85, SNOW, BLUE, .4)
-    head(858, "Every package release so far, all registries", "One layer = 5 million versions, running total", INK)
-    panel(1182, ry + [r27], 5, [f"~{ry[0]:.0f}M", f"~{ry[1]:.0f}M", f"{ry[2]:.0f}M", f(r27, 10) + "M"], ["interpolated", "interpolated", "27 Dec", "exponential fit"], 3.0, 4.4, 1.15, INK, SNOW, 2.2, first=versions()[1][0])
-    for i, l in enumerate([f"2027 is a scenario, not a forecast. CVEs: exponential fitted to 35 monthly counts (×{cf:.2f} a year). Releases: fitted to", f"four 2026 counts (×{rf:.2f}); 2024–25 interpolated; at least 5M of 2026 is newly indexed registries. Drifts are decorative.", "Sources: cve.icu, ecosyste.ms, nesbitt.io, safeguard.sh."]):
+    head(180, "CVEs published per year", "One layer = 10,000 CVEs", SNOW)
+    key(252, M, SNOW, True, False, "A year earlier"); key(280, M, SNOW, False, False, "Added this year"); key(308, M, SNOW, False, True, "Projected")
+    panel(700, cy + cp, 10000, [f"{v:,}" for v in cy] + [f(v, 10000) for v in cp], ["", "", "to 27 Dec", "projected", "projected"], 4.75, 5.6, 1.6, SNOW, BLUE, .4)
+    head(858, "Every package release so far, all registries", "One layer = 10 million versions, running total", INK)
+    panel(1182, ry + rp, 10, [f"~{ry[0]:.0f}M", f"~{ry[1]:.0f}M", f"{ry[2]:.0f}M"] + [f(v, 10) + "M" for v in rp], ["interpolated", "interpolated", "27 Dec", "projected", "projected"], 3.75, 4.7, 1.3, INK, SNOW, 2.2, first=versions()[1][0], solid=round(ry[2] / 10))
+    for i, l in enumerate([f"2027 and 2028 are projected. CVEs: exponential fitted to 35 monthly counts (×{cf:.2f} a year). Releases: fitted to four", f"counts from 2026 (×{rf:.2f} a year). 2024 and 2025 are interpolated. At least 5M of 2026 comes from newly indexed registries.", "The drifts on top are decorative. Sources: cve.icu, ecosyste.ms, nesbitt.io, safeguard.sh."]):
         s.text(M, 1284 + i * 21, l, 15.5, INK)
     return s.render()
 
 def build():
-    """Returns {series: (yearly values, growth per year, R2, 2027)} and the chart as SVG."""
+    """Returns {series: (yearly values, growth per year, R2, [2027, 2028])} and the chart as SVG."""
     counted = [int(x["counted"]) for x in rows("cve_yearly.csv")]
     stats = {"CVEs": (counted, *project_monthly(cve_monthly())), "releases (M)": (versions_year_end(), *project_versions())}
     return stats, draw(stats["CVEs"], stats["releases (M)"])
@@ -155,8 +156,8 @@ def grain(png, out):
 
 if __name__ == "__main__":
     stats, svg = build(); (ROOT / "charts").mkdir(exist_ok=True)
-    for name, (y, g, r2, y27) in stats.items():
-        print(f"{name:14} {[round(v, 1) for v in y]}  growth x{g:.2f} a year  R2 {r2:.3f}  2027 {y27:,.0f}")
+    for name, (y, g, r2, ahead) in stats.items():
+        print(f"{name:14} {[round(v, 1) for v in y]}  growth x{g:.2f} a year  R2 {r2:.3f}  2027 and 2028 {[round(v) for v in ahead]}")
     print("top 1,000 npm packages, stable releases 1 Jan to 25 Dec:", npm_yearly())
     (ROOT / "charts/update-blizzard.svg").write_text(svg, encoding="utf-8")
     if "--jpg" in sys.argv:

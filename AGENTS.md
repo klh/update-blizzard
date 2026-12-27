@@ -24,5 +24,6 @@ pages or files in another app's repo, and never host content in oh-ai.
 - The falling dots run at a measured rate. Do not speed them up for effect.
 - Test with the sources blocked, with reduced motion on, and at phone width.
 - Run `python blizzard.py --jpg` after changing data or code, and look at the chart.
-- Keep the caveats in the README. The projections are scenarios.
+- Keep the method notes in the README, and call the 2027 and 2028 figures projections.
+- Write copy in short, plain statements of fact. Leave out "X, not Y" contrasts, "if" framing, similes, slogans and dramatic fragments.
 - The path and proxy live in oh-ai, not here. This repo needs no Cloudflare key.

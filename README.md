@@ -1,6 +1,6 @@
 # The update blizzard
 
-Data and code behind a chart of published CVEs and package releases, 2024 to 2027. Live at [oh-ai.com/update-blizzard](https://oh-ai.com/update-blizzard/).
+Data and code behind a chart of published CVEs and package releases, 2024 to 2028. Live at [oh-ai.com/update-blizzard](https://oh-ai.com/update-blizzard/).
 
 ![CVEs per year and all package releases so far](charts/update-blizzard.jpg)
 
@@ -16,15 +16,15 @@ The chart uses the Inter typeface and falls back to Helvetica or Arial without i
 
 ## Results
 
-| Series | 2024 | 2025 | 2026 | Growth per year | R² | 2027 |
-|---|---|---|---|---|---|---|
-| CVEs published in the year | 39,952 | 48,149 | 125,923 to 27 Dec | ×2.63 | 0.79 | ~340,000 |
-| Package releases so far, all registries | ~117M | ~145M | 212M on 27 Dec | ×1.61 | 0.997 | ~340M |
+| Series | 2024 | 2025 | 2026 | Growth per year | R² | 2027 | 2028 |
+|---|---|---|---|---|---|---|---|
+| CVEs published in the year | 39,952 | 48,149 | 125,923 to 27 Dec | ×2.63 | 0.79 | ~340,000 | ~900,000 |
+| Package releases so far, all registries | ~117M | ~145M | 212M on 27 Dec | ×1.61 | 0.997 | ~340M | ~550M |
 
-2027 is a scenario, not a forecast. Both ending on 340 is a coincidence.
+The 2027 and 2028 figures are projections. 2028 follows the same curves for one more year, so its error is larger.
 
 - **CVEs:** a two-parameter exponential, fitted by least squares to 35 monthly counts from January 2024 to November 2026.
-- **Releases:** the same curve, fitted to the four dated 2026 counts. Growth broke upward in 2026. A curve through every count since 2023 reads 204M for 27 December 2026, below the 212M already counted, and gives ~270M for 2027.
+- **Releases:** the same curve, fitted to the four dated counts from 2026. Growth sped up that year. A curve through every count since 2023 gives 204M for 27 December 2026, below the 212M already counted, and ~270M for 2027.
 
 ## Live data
 
@@ -33,31 +33,31 @@ The page draws at once from the CSV files in `data/`, saved on 27 December 2026.
 - [cve.icu](https://cve.icu/) for CVEs per month
 - [ecosyste.ms](https://packages.ecosyste.ms/) for the release totals of every registry
 
-Answers are kept in the browser for six hours. The curves are refitted with the new counts, so the numbers on the page move ahead of this README and the poster. If a source is down, or an answer looks broken, the page keeps the saved copy and says so under "Take the data".
+Answers stay in the browser for six hours, and the curves are refitted with the new counts. The page falls back to the saved counts when a source is down or returns broken data. The time of the last reading is under "Data and code".
 
 The falling dots follow the growth of the eight largest registries since 23 October 2026: 164.7M to 179.3M versions by 27 December, or 2.6 a second.
 
-## What to be careful with
+## Notes on the method
 
 **CVEs**
 
-- **The method matters a lot.** Fitted to the three yearly totals, the same curve gives ~265,000. Including December scaled to a full month gives ~440,000. An exponential on top of a flat base fits best (R² 0.96) but gives 1.3 million.
-- **So does the end date.** Fitted only to September 2026, the curve gives ~220,000.
-- **The curve misses 2024**, at about 19,000 against 39,952, because growth took off in 2026 rather than building steadily.
-- **All CVE counts come from cve.icu**, which reads the National Vulnerability Database. The current month is left out of the fit because it is incomplete, and past months can still be corrected.
-- **CVE counts measure reporting**, not how unsafe software is. New numbering authorities and backfill add to the rise.
+- All counts come from cve.icu, which reads the National Vulnerability Database. The current month is left out of the fit. Past months can still be corrected.
+- The projection is sensitive to the method. The three yearly totals give ~265,000 with the same curve. Adding December, scaled to a full month, gives ~440,000. An exponential on top of a flat base has the best fit (R² 0.96) and gives 1.3 million.
+- It is also sensitive to the end date. Data up to September 2026 gives ~220,000.
+- The curve gives about 19,000 for 2024. The real count was 39,952. Growth took off in 2026.
+- CVE counts show how many vulnerabilities were reported and published. New numbering authorities and backfill add to the rise.
 
 **Releases**
 
-- **Only 7½ months carry the curve.** Four points and two parameters make a high R² easy.
-- **2024 and 2025 are interpolated** at a constant growth rate. There is no published count between April 2024 and May 2026, and the date of the 2024 count is approximate.
-- **Registries added since May 2026 account for about 5M** of the 55M rise. Without them the curve gives ~332M. Older releases that were indexed late cannot be separated out.
-- **Two checks:** growth of the eight largest registries from 23 October to 27 December gives ~343M. The May to December pace without acceleration gives ~302M.
+- The curve uses four counts from 7½ months. Four points and two parameters make a high R² easy to reach.
+- 2024 and 2025 are interpolated at a constant growth rate. No count was published between April 2024 and May 2026. The date of the 2024 count is approximate.
+- Registries added since May 2026 account for about 5M of the 55M rise. The curve gives ~332M without them. Older releases that were indexed late are included in the counts.
+- Growth of the eight largest registries from 23 October to 27 December gives ~343M. The average pace from May to December gives ~302M.
 
-**Supporting data, not in the chart**
+**Supporting data**
 
-- **npm:** stable releases of today's 1,000 most-downloaded packages (`npm-high-impact` 1.14.0), 1 January to 25 December: 6,751, 6,896 and 8,652.
-- **AI-marked commits** only count visible trailers, so they undercount AI use. They do not show that AI caused more releases.
+- npm: stable releases of today's 1,000 most-downloaded packages (`npm-high-impact` 1.14.0), 1 January to 25 December: 6,751, 6,896 and 8,652.
+- AI-marked commits: visible trailers only. The true number is higher.
 
 ## Files
 

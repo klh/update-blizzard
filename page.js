@@ -135,7 +135,7 @@ function drawStack(g,o){
   const ink=(X,Y,black,a=1,front=false)=>{g.beginPath();dots(g,X,Y,step,r*k,x,y,k,front);g.globalAlpha=a
     if(open&&!black){g.strokeStyle=fg;g.lineWidth=Math.max(.7,r*k*.5);g.stroke()}else{g.fillStyle=black?HOT:fg;g.fill()}
     g.globalAlpha=1}
-  const down=Math.max(0,Math.floor(n-spread+1e-6)),whole=o.settled?Math.round(n):down
+  const down=Math.max(o.base||0,Math.floor(n-spread+1e-6)),whole=o.settled?Math.round(n):down
   for(let i=1;i<=whole;i++){const black=i<=dark;layer(i*gap,seed,turn,LX,LY);face(black?SOOT:bg,LX,LY,gap*k*(black?.95:.5));ink(LX,LY,black,1,i<whole)}
   if(whole){                                                          // the drift on top: contours closing on a peak
     layer(whole*gap,seed,turn,CX,CY);let mx=0,my=0;for(let i=0;i<N;i++){mx+=CX[i]/N;my+=CY[i]/N}
@@ -233,7 +233,7 @@ function stage(){
     const k=Math.min(wide/118,room/(tall*gap+92),4.4),x=phone?s.w*.44:s.w*.755,y=s.h*(phone?.95:.92)-44*k
     const g=s.g;g.fillStyle=SKY;g.fillRect(0,0,s.w,s.h)
     const settled=drop>=1
-    drawStack(g,{x,y,k,n:settled?p.n:n,dark:Math.round(dark),gap,step:6.2,r:1.85,fg:SNOW,bg:SKY,turn:cam*.42,open:!!p.open,settled,capDark:drop<=0,fall:Math.min(150,room/k*.4)})
+    drawStack(g,{x,y,k,n:settled?p.n:n,base:start,dark:Math.round(dark),gap,step:6.2,r:1.85,fg:SNOW,bg:SKY,turn:cam*.42,open:!!p.open,settled,capDark:drop<=0,fall:Math.min(150,room/k*.4)})
     // Heights of earlier years stay in view as the camera pulls back.
     g.font=`500 ${phone?13:15}px Inter,sans-serif`;g.fillStyle=SNOW;g.textBaseline='middle'
     for(let j=0;j<i;j++){const h=y-story[j].n*gap*k,lx=x+(phone?116:122)*k,above=j+1<i&&(story[j+1].n-story[j].n)*gap*k<17

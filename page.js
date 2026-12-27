@@ -14,7 +14,7 @@ const day=(d,o)=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'lo
 const EIGHT=['npmjs.org','proxy.golang.org','repo1.maven.org','nuget.org','pypi.org','packagist.org','crates.io','rubygems.org']
 const EIGHT_FROM=Date.UTC(2026,9,23)
 const csv=async f=>(await (await fetch('data/'+f)).text()).trim().split('\n').slice(1).map(r=>r.split(','))
-const D={months:[],asOf:0,counts:[],eightThen:0,eightNow:0,eightAt:0,live:false}
+const D={months:[],asOf:0,counts:[],eightThen:0,eightNow:0,eightAt:0,read:Date.now(),live:false}
 async function saved(){
   const [m,v,e]=await Promise.all(['cve_monthly.csv','package_versions_all_registries.csv','eight_registries.csv'].map(csv))
   D.months=m.map(r=>+r[1]);D.asOf=Date.UTC(2026,11,27,12)
@@ -38,7 +38,7 @@ async function askReleases(){
 const monthOf=ms=>{const d=new Date(ms);return (d.getUTCFullYear()-2024)*12+d.getUTCMonth()}
 async function cached(name,get){
   const key='blizzard:'+name
-  try{const c=JSON.parse(localStorage.getItem(key));if(c&&Date.now()-c.t<6*36e5)return c.v}catch{}
+  try{const c=JSON.parse(localStorage.getItem(key));if(c&&Date.now()-c.t<6*36e5){D.read=Math.min(D.read,c.t);return c.v}}catch{}
   const v=await get()
   try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v}))}catch{}
   return v
@@ -330,7 +330,7 @@ function edge(){                                                      // the sno
 }
 function sayWhere(){
   const n=perSecond();document.querySelector('.lede p').textContent=`Every dot falling here is one package release, at the real pace: ${n.toFixed(1)} a second across the eight largest registries.`
-  const t=new Date(),clock=t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
+  const t=new Date(D.read),clock=t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
   $('fresh').textContent={both:`Counts read from cve.icu and ecosyste.ms: ${comma(D.months.reduce((a,b)=>a+b,0))} CVEs since 2024 and ${comma(D.counts.at(-1)[1]*1e6)} releases, on ${t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} at ${clock}.`,
     cves:'CVE counts are live from cve.icu. ecosyste.ms did not answer, so releases are the copy saved on 27 December 2026.',
     releases:'Release counts are live from ecosyste.ms. cve.icu did not answer, so CVEs are the copy saved on 27 December 2026.'}[D.live]||'The sources did not answer, so these are the counts saved on 27 December 2026.'

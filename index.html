@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The update blizzard</title>
+<meta name="description" content="Published CVEs and every package release, 2024 to 2027, with the data, the code and a curve you can refit.">
+<link rel="canonical" href="https://oh-ai.com/update-blizzard/">
+<meta property="og:title" content="The update blizzard">
+<meta property="og:description" content="Published CVEs and every package release, 2024 to 2027, with the data, the code and a curve you can refit.">
+<meta property="og:image" content="https://oh-ai.com/update-blizzard/charts/update-blizzard.jpg">
+<style>
+:root{--paper:#f1f3f0;--ink:#1d4872}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,7vw,72px) 20px 64px}
+h1{font-weight:300;font-size:clamp(44px,12vw,92px);line-height:1;letter-spacing:-.045em;margin:0 0 20px}
+h2{font-weight:600;font-size:24px;letter-spacing:-.01em;margin:56px 0 8px}
+p{margin:0 0 16px;max-width:62ch}
+img{display:block;width:100%;height:auto;margin:32px 0 0}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.fit{background:var(--ink);color:var(--paper);margin:20px -20px 0;padding:24px 20px}
+.big{font-size:clamp(40px,11vw,68px);font-weight:300;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.fit svg{display:block;width:100%;height:auto;margin:16px 0}
+label{display:block;font-weight:600}
+input[type=range]{width:100%;height:32px;accent-color:var(--paper);margin:4px 0 0}
+ul{padding-left:20px;margin:0}li{margin:6px 0}
+@media(min-width:800px){.fit{margin-inline:0;padding:32px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The update blizzard</h1>
+<p>125,655 CVEs were published in 2026 up to 26 December, against 48,149 in all of 2025. Over the same year, the total number of package releases across all registries grew from about 145 million to 212 million.</p>
+<img src="charts/update-blizzard.jpg" width="2160" height="2700" alt="Stacks of dotted snow layers in two charts. CVEs per year: 39,953 in 2024, 48,149 in 2025, 125,655 in 2026 and about 340,000 projected for 2027. All package releases so far: about 117 million in 2024, about 145 million in 2025, 212 million in 2026 and about 340 million projected for 2027.">
+
+<h2>Refit the CVE curve</h2>
+<p>The 2027 number depends heavily on which months you fit. Move the end date and watch it change.</p>
+<div class="fit">
+<div class="big" id="total" aria-live="polite">~340,000</div>
+<div id="detail">CVEs in 2027</div>
+<svg id="plot" viewBox="0 0 720 300" role="img" aria-label="Monthly CVE counts with the fitted exponential"></svg>
+<label for="end">Fit January 2024 to <span id="month">November 2026</span></label>
+<input id="end" type="range" min="18" max="35" value="35">
+</div>
+
+<h2>Data and code</h2>
+<ul>
+<li><a href="data/cve_yearly.csv">CVEs per year</a> and <a href="data/cve_monthly.csv">per month</a></li>
+<li><a href="data/package_versions_all_registries.csv">Package releases, all registries</a>: six dated counts</li>
+<li><a href="data/npm_stable_releases.csv">22,436 npm releases</a> across the <a href="data/npm_packages.txt">1,000 most-downloaded packages</a></li>
+<li>The chart as <a href="charts/update-blizzard.svg">SVG</a></li>
+<li><a href="data/ai_marked_commits.csv">AI-marked commits in 12 repositories</a></li>
+<li><a href="blizzard.py">The fit and the charts, in Python</a>, or as a <a href="blizzard.ipynb" download>notebook</a></li>
+<li><a href="README.md">Method, sources and limits</a></li>
+</ul>
+
+<h2>What to be careful with</h2>
+<p>2027 is a scenario, not a forecast. The release curve rests on four counts from May to December 2026, and the 2024 and 2025 totals are interpolated. Part of the 2026 rise is registries that were newly indexed. CVE counts measure reporting, not how unsafe software is. And nothing here proves that AI caused the extra releases.</p>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

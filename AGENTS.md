@@ -1,0 +1,24 @@
+# Agent instructions: update-blizzard
+
+This repo is one data page: its website, data, code and hosting.
+
+## Who owns what
+
+| Repo | Owns | Goes live |
+|---|---|---|
+| [oh-ai](https://github.com/klh/oh-ai) | Routing for oh-ai.com: which app gets which path | By hand: Actions, Router, Run workflow |
+| [shirt-storm](https://github.com/klh/shirt-storm) | The shops: their pages, assets, hosting, checkout, Stripe and Gelato | Push to `main` |
+| [oh-no-clock](https://github.com/klh/oh-no-clock) | The clock: its website, assets and hosting | Publish `site/` from `source` to `main` |
+| [update-blizzard](https://github.com/klh/update-blizzard) | The data page: its website, data and hosting | Push to `main` |
+
+Every app hosts its own site and assets, and oh-ai routes its path to it. Never put one app's
+pages or files in another app's repo, and never host content in oh-ai.
+
+## Working here
+
+- **`main` is the live site**, served by GitHub Pages from the root. Everything in the repo is public.
+- Use relative links, so the page works both on oh-ai.com and on klh.github.io.
+- If a number changes, change it everywhere: `index.html` (text and image description), `README.md`, the chart and the data.
+- Run `python blizzard.py --jpg` after changing data or code, and look at the chart.
+- Keep the caveats in the README. The projections are scenarios.
+- The path and proxy live in oh-ai, not here. This repo needs no Cloudflare key.

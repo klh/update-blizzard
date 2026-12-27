@@ -372,7 +372,7 @@ function installing(){
   const say=v=>v<10?v.toFixed(1):comma(v)
   function show(){
     const pc=STEPS[+range.value],n=story.slice(2).map(s=>s.v*pc/100),people=n.map(u=>[u*D.cost.install_median/D.cost.work_year,u*D.cost.install_mean/D.cost.work_year])
-    $('share-out').textContent=`${pc}% is about ${comma(n[0]>1e3?Math.round(n[0]/10)*10:n[0])} updates in 2026`;range.setAttribute('aria-valuetext',pc+'%')
+    $('share-out').textContent=`${pc}% is about ${comma(n[0]>1e3?Math.round(n[0]/10)*10:n[0])} updates in 2026`;range.setAttribute('aria-valuetext',pc+'%');range.style.setProperty('--p',range.value/range.max)
     li.forEach((l,i)=>{l.querySelector('b').textContent=`${say(people[i][0])} to ${say(people[i][1])}`;l.querySelector('i').textContent=`people, for ${comma(Math.round(n[i]/10)*10)} updates`})
     h.set(people)
   }

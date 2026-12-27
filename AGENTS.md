@@ -22,6 +22,7 @@ pages or files in another app's repo, and never host content in oh-ai.
 - `index.html`, `README.md` and the poster hold dated numbers from the saved copy. Change them together with the data.
 - Raise the `?v=` number on `page.css` and `page.js` in `index.html` when either changes, or returning visitors get old code with new HTML.
 - Hours and rates come from `data/cost_inputs.csv`. State the source and type of every number on the page: counted, projected, modelled, self-reported or assumed. Update the table "Where each number comes from" with it.
+- The line at the bottom reads "a threads~ thing". The ~ is the live Threads mark, loaded from threads.dk/embed/threads-mark.js. Keep it small.
 - The falling dots run at a measured rate. Do not speed them up for effect.
 - Test with the sources blocked, with reduced motion on, and at phone width.
 - Run `python blizzard.py --jpg` after changing data or code, and look at the chart.

@@ -9,7 +9,7 @@ Run it locally, or open `blizzard.ipynb` in Jupyter:
 ```bash
 pip install -r requirements.txt
 python blizzard.py          # prints the fits, writes charts/update-blizzard.svg
-python blizzard.py --jpg    # also the JPEG; needs playwright, Chromium and pillow
+python blizzard.py --jpg    # also the poster and post images as JPEG; needs playwright, Chromium and pillow
 ```
 
 The chart uses the Inter typeface and falls back to Helvetica or Arial without it.
@@ -88,6 +88,7 @@ The falling dots follow the growth of the eight largest registries since 23 Octo
 | `blizzard.ipynb` | The same, as a notebook to play with |
 | `collect_npm.py` | Refreshes the npm data from the registry |
 | `count_ai_commits.sh` | Counts AI-marked commits in 12 repositories |
+| `charts/` | The poster, and `post-1` to `post-4`: one chart per image, for posts and articles |
 | `data/` | All inputs as CSV, with source links |
 
 ## Where this fits

@@ -214,6 +214,12 @@ def grain(png, out):
     im = np.clip(im + n[..., None] * np.array([1.0, .95, .85]), 0, 255).astype(np.uint8)
     Image.fromarray(im).save(out, quality=84)
 
+def credit(only):
+    """"a threads~ thing" in the lower right corner. The ~ is the Threads mark, one fixed generation in sewing thread."""
+    text, thread = {"cves": (SNOW, "#ff5a36"), "releases": (INK, "#c43719")}.get(only, (DARK, SNOW))
+    return (f'<div style="position:absolute;right:{M - 22}px;bottom:14px;height:44px;display:flex;align-items:center;font:21px {SANS};color:{text};--rust:{thread}">a threads'
+            '<threads-stitch size="92" weight="1.25" seed="2026" across transparent style="margin:0 2px 0 -12px"></threads-stitch>thing</div>')
+
 if __name__ == "__main__":
     stats, svg = build(); (ROOT / "charts").mkdir(exist_ok=True)
     for name, (y, g, r2, ahead) in stats.items():
@@ -228,6 +234,8 @@ if __name__ == "__main__":
             for name, only in (("update-blizzard", None), ("post-1-cves", "cves"), ("post-2-releases", "releases"), ("post-3-writing", "write"), ("post-4-installing", "install")):
                 art = svg if only is None else draw(stats["CVEs"], stats["releases (M)"], costs(), only)
                 pg = b.new_page(viewport={"width": W, "height": H if only else POSTER}, device_scale_factor=2)
-                pg.set_content("<style>body{margin:0}svg{display:block}</style>" + art); pg.wait_for_timeout(400)
+                pg.set_content("<style>body{margin:0}svg{display:block}</style>" + art + credit(only)); pg.wait_for_timeout(400)
+                pg.add_script_tag(path=str(ROOT / "threads-stitch.js"))
+                pg.evaluate("() => { const e = document.querySelector('threads-stitch'); e.seen = false; cancelAnimationFrame(e.raf); for (let t = 0; t < 4200; t += 16) e.step(16); e.paint() }")
                 pg.screenshot(path=str(ROOT / "charts/flat.png")); pg.close(); grain(ROOT / "charts/flat.png", ROOT / f"charts/{name}.jpg")
             b.close(); (ROOT / "charts/flat.png").unlink()

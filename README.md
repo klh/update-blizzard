@@ -83,6 +83,7 @@ The falling dots follow the growth of the eight largest registries since 23 Octo
 | Path | What it is |
 |---|---|
 | `index.html`, `page.css`, `page.js` | The page. No libraries |
+| `threads-stitch.js` | The Threads mark in the last line, copied from threads.dk |
 | `fonts/` | Inter and Inter Display, cut down to the characters used ([SIL Open Font License](https://github.com/rsms/inter/blob/master/LICENSE.txt)) |
 | `blizzard.py` | Loads the data, fits the curves, draws the chart |
 | `blizzard.ipynb` | The same, as a notebook to play with |
